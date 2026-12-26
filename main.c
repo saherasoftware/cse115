@@ -7,8 +7,8 @@
 #define BOOKING_FILE "bookings.txt"
 #define USER_FILE "users.txt"
 
-/* Room status:    0 = Available, 1 = Reserved,   2 = Occupied
-   Booking status: 0 = Reserved,  1 = Checked-in, 2 = Checked-out, 3 = Cancelled */
+
+   
 struct Room {
     char name[40];
     int cost;
@@ -31,7 +31,7 @@ struct Booking bookings[MAX];
 int roomCount = 0;
 int bookingCount = 0;
 
-/* Safely read a validated integer from stdin. */
+
 int inputInt(const char *prompt) {
     char line[128], extra;
     int value;
@@ -43,7 +43,6 @@ int inputInt(const char *prompt) {
     }
 }
 
-/* Safely read non-empty text that does not contain the file delimiter '|'. */
 void inputText(const char *prompt, char *out, size_t size) {
     for (;;) {
         printf("%s", prompt);
@@ -60,7 +59,6 @@ void inputText(const char *prompt, char *out, size_t size) {
     }
 }
 
-/* ---------------- Authentication ---------------- */
 
 int usernameExists(const char *username) {
     FILE *f = fopen(USER_FILE, "r");
@@ -121,7 +119,7 @@ int login() {
     return 0;
 }
 
-/* ---------------- Lookup & Status Helpers ---------------- */
+
 
 int findRoom(int number) {
     for (int i = 0; i < roomCount; i++) {
@@ -157,7 +155,6 @@ const char *bookingStatus(int s) {
     return "Cancelled";
 }
 
-/* ---------------- File Persistence ---------------- */
 
 void saveRooms() {
     FILE *f = fopen(ROOM_FILE, "w");
@@ -202,7 +199,7 @@ void loadData() {
                 continue;
             }
 
-            /* Support legacy format: roomType cost roomNumber availability(1/0) */
+            
             int available;
             if (sscanf(line, " %39s %d %d %d", r.name, &r.cost,
                        &r.number, &available) == 4 &&
@@ -231,7 +228,7 @@ void loadData() {
         fclose(f);
     }
 
-    /* Keep room status in sync with active (Reserved / Checked-in) bookings. */
+    
     for (int i = 0; i < bookingCount; i++) {
         if (bookings[i].status < 2) {
             int r = findRoom(bookings[i].room);
@@ -240,7 +237,6 @@ void loadData() {
     }
 }
 
-/* ---------------- Room Operations ---------------- */
 
 void displayRooms() {
     if (!roomCount) { puts("No rooms found."); return; }
@@ -323,7 +319,7 @@ void sortRooms() {
     displayRooms();
 }
 
-/* ---------------- Booking Operations ---------------- */
+
 
 void reserveRoom() {
     if (bookingCount >= MAX) { puts("Booking limit reached."); return; }
@@ -425,7 +421,6 @@ void report() {
     printf("Completed checkout bill total (not payment verified): %lld\n", revenue);
 }
 
-/* ---------------- Main Menu ---------------- */
 
 int main() {
     loadData();
