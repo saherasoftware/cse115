@@ -107,7 +107,7 @@ int login() {
 
     FILE *f = fopen(USER_FILE, "r");
     if (!f) { puts("No accounts found. Please create an account first."); return 0; }
-    while (fscanf(f, "%49s %49s", savedUser, savedPass) == 2) {
+    while (fscanf(f, "%s %s", savedUser, savedPass) == 2) {
         if (strcmp(username, savedUser) == 0 && strcmp(password, savedPass) == 0) {
             fclose(f);
             printf("Login successful. Welcome, %s!\n", username);
@@ -190,7 +190,7 @@ void loadData() {
     if (f) {
         while (roomCount < MAX && fgets(line, sizeof line, f)) {
             struct Room r;
-            int fields = sscanf(line, "%d|%d|%d|%39[^\r\n]",
+            int fields = sscanf(line, "%d|%d|%d|%s",
                                 &r.number, &r.cost, &r.status, r.name);
 
             if (fields == 4 && r.number > 0 && r.cost > 0 &&
@@ -201,7 +201,7 @@ void loadData() {
 
             
             int available;
-            if (sscanf(line, " %39s %d %d %d", r.name, &r.cost,
+            if (sscanf(line, " %s %d %d %d", r.name, &r.cost,
                        &r.number, &available) == 4 &&
                 r.number > 0 && r.cost > 0 &&
                 (available == 0 || available == 1) &&
@@ -217,7 +217,7 @@ void loadData() {
     if (f) {
         while (bookingCount < MAX && fgets(line, sizeof line, f)) {
             struct Booking b;
-            if (sscanf(line, "%d|%d|%d|%d|%d|%59[^|]|%24[^\r\n]",
+            if (sscanf(line, "%d|%d|%d|%d|%d|%s|%s",
                        &b.id, &b.room, &b.nights, &b.total, &b.status,
                        b.guest, b.phone) == 7 &&
                 b.id > 0 && b.room > 0 && b.nights > 0 && b.total >= 0 &&
@@ -243,7 +243,7 @@ void displayRooms() {
     puts("\nRoom No. | Type                 | Rate/night | Status");
     puts("----------------------------------------------------------");
     for (int i = 0; i < roomCount; i++) {
-        printf("%-8d | %-20s | %-10d | %s\n",
+        printf("%d | %s | %d | %s\n",
                rooms[i].number, rooms[i].name, rooms[i].cost, roomStatus(rooms[i].status));
     }
 }
